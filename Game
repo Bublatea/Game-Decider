@@ -1,0 +1,117 @@
+games = [
+    {
+        "name": "Overwatch 2",
+        "genres": ["hero shooter", "fps"],
+        "mood": ["competitive"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Marvel Rivals",
+        "genres": ["hero shooter", "action"],
+        "mood": ["competitive"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Phasmophobia",
+        "genres": ["horror", "co-op"],
+        "mood": ["challenge", "spooky"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Genshin Impact",
+        "genres": ["action rpg", "open world"],
+        "mood": ["story", "relaxed"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Arknights: Endfield",
+        "genres": ["action rpg", "strategy"],
+        "mood": ["story", "challenge"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Warhammer 40,000: Space Marine 2",
+        "genres": ["third-person shooter", "action"],
+        "mood": ["challenge", "power fantasy"],
+        "session": ["short", "long"],
+        "coop": True
+    },
+    {
+        "name": "Honkai: Star Rail",
+        "genres": ["turn-based rpg"],
+        "mood": ["story"],
+        "session": ["short", "long"],
+        "coop": True
+    }
+]
+
+
+def ask_user_preferences():
+    print("What are you in the mood for?")
+    print("Options: relaxed, challenge, story, competitive, spooky, power fantasy")
+    mood = input("> ").strip().lower()
+
+    print("\nWhat kind of game do you want?")
+    print("Examples: hero shooter, fps, action rpg, horror, strategy, turn-based rpg, open world")
+    genre = input("> ").strip().lower()
+
+    print("\nHow much time do you have?")
+    print("Options: short, long")
+    session = input("> ").strip().lower()
+
+    print("\nDo you want to play with others? (yes/no)")
+    coop_raw = input("> ").strip().lower()
+    coop = True if coop_raw.startswith("y") else False
+
+    return mood, genre, session, coop
+
+
+def score_game(game, mood, genre, session, coop):
+    score = 0
+    # mood match
+    if mood in game["mood"]:
+        score += 1
+    # genre match (case-insensitive)
+    if genre in [g.lower() for g in game["genres"]]:
+        score += 1
+    # session length match
+    if session in game["session"]:
+        score += 1
+    # coop preference match
+    if game["coop"] == coop:
+        score += 1
+    return score
+
+
+def recommend_game(games):
+    mood, genre, session, coop = ask_user_preferences()
+
+    scored = []
+    for g in games:
+        s = score_game(g, mood, genre, session, coop)
+        if s > 0:
+            scored.append((s, g))
+
+    if not scored:
+        print("\nNo strong matches based on your answers.")
+        print("But here are all the options you listed:")
+        for g in games:
+            print("-", g["name"])
+        return
+
+    scored.sort(reverse=True, key=lambda x: x[0])
+    best_score = scored[0][0]
+    best_games = [g for s, g in scored if s == best_score]
+
+    print("\nYou should play:")
+    for g in best_games:
+        print(f"- {g['name']} (score: {best_score})")
+
+
+if __name__ == "__main__":
+    recommend_game(games)
